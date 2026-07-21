@@ -5,13 +5,20 @@ import ToastContainer from './components/common/ToastContainer';
 import FavoriteList from './components/favorites/FavoriteList';
 import CalendarView from './components/history/CalendarView';
 import ArchiveList from './components/archive/ArchiveList';
+import CompletedList from './components/completed/CompletedList';
 import { AppProviders } from './store';
 import { useTasks } from './store/TaskContext';
 import { useUI } from './store/UIStore';
 
 function AppContent(): JSX.Element {
   const { selectedTaskId, setSelectedTaskId, loadTasks } = useTasks();
-  const { activeView, setActiveView } = useUI();
+  const { activeView, setActiveView, expandRightPanel, setEditorMode } = useUI();
+
+  const handleSelectTask = (id: string): void => {
+    setSelectedTaskId(id);
+    setEditorMode('view');
+    expandRightPanel();
+  };
 
   const rightPanelContent = selectedTaskId ? (
     <TaskEditor
@@ -28,7 +35,7 @@ function AppContent(): JSX.Element {
       case 'favorites':
         return (
           <FavoriteList
-            onSelectTask={setSelectedTaskId}
+            onSelectTask={handleSelectTask}
             onViewChange={setActiveView}
           />
         );
@@ -36,6 +43,8 @@ function AppContent(): JSX.Element {
         return <CalendarView />;
       case 'archives':
         return <ArchiveList />;
+      case 'completed':
+        return <CompletedList onSelectTask={handleSelectTask} />;
       default:
         return <QuadrantGrid />;
     }

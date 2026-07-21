@@ -7,9 +7,16 @@ export interface Toast {
   createdAt: number;
 }
 
+type EditorMode = 'view' | 'edit';
+
 interface UIState {
-  activeView: 'quadrant' | 'history' | 'favorites' | 'archives';
-  setActiveView: (view: 'quadrant' | 'history' | 'favorites' | 'archives') => void;
+  activeView: 'quadrant' | 'history' | 'favorites' | 'archives' | 'completed';
+  setActiveView: (view: 'quadrant' | 'history' | 'favorites' | 'archives' | 'completed') => void;
+  rightCollapsed: boolean;
+  setRightCollapsed: (collapsed: boolean) => void;
+  expandRightPanel: () => void;
+  editorMode: EditorMode;
+  setEditorMode: (mode: EditorMode) => void;
   toasts: Toast[];
   showToast: (type: Toast['type'], message: string) => void;
   dismissToast: (id: number) => void;
@@ -20,6 +27,8 @@ let toastIdCounter = 0;
 
 export function UIProvider({ children }: { children: ReactNode }): JSX.Element {
   const [activeView, setActiveView] = useState<UIState['activeView']>('quadrant');
+  const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [editorMode, setEditorMode] = useState<EditorMode>('view');
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const showToast = useCallback((type: Toast['type'], message: string) => {
@@ -32,12 +41,16 @@ export function UIProvider({ children }: { children: ReactNode }): JSX.Element {
     }, 3000);
   }, []);
 
+  const expandRightPanel = useCallback(() => {
+    setRightCollapsed(false);
+  }, []);
+
   const dismissToast = useCallback((id: number) => {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
   return (
-    <UIContext.Provider value={{ activeView, setActiveView, toasts, showToast, dismissToast }}>
+    <UIContext.Provider value={{ activeView, setActiveView, rightCollapsed, setRightCollapsed, expandRightPanel, editorMode, setEditorMode, toasts, showToast, dismissToast }}>
       {children}
     </UIContext.Provider>
   );

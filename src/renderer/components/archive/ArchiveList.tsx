@@ -56,49 +56,50 @@ function ArchiveList(): JSX.Element {
     }
   };
 
-  if (loading) return <p className="text-gray-500 text-sm text-center mt-8">加载中...</p>;
+  if (loading) return <p className="text-gray-400 text-sm text-center mt-8">加载中...</p>;
   if (error) return (
     <div className="text-center mt-8">
       <p className="text-red-400 text-sm mb-2">{error}</p>
-      <button onClick={load} className="text-blue-400 text-xs hover:text-blue-300">重试</button>
+      <button onClick={load} className="text-blue-500 text-xs hover:text-blue-400">重试</button>
     </div>
   );
 
   return (
     <div className="flex-1 flex overflow-hidden">
-      <div className="w-[220px] bg-gray-800 border-r border-gray-700 overflow-y-auto p-3 shrink-0 flex flex-col">
+      <div className="w-[220px] bg-gray-50 border-r border-gray-200 overflow-y-auto p-3 shrink-0 flex flex-col">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-gray-200 text-lg font-bold">存档管理</h2>
+          <h2 className="text-gray-900 text-lg font-bold">存档管理</h2>
           <button
             onClick={() => setShowCreate(!showCreate)}
-            className="text-sm text-blue-400 hover:text-blue-300"
+            className="text-sm text-blue-500 hover:text-blue-400"
           >
             + 新建
           </button>
         </div>
 
         {showCreate && (
-          <div className="mb-3 p-2 bg-gray-700 rounded flex flex-col gap-2">
+          <div className="mb-3 p-2 bg-gray-100 rounded flex flex-col gap-2">
+            <p className="text-xs text-gray-500">创建当前任务页面存档</p>
             <input
               type="text"
               value={newName}
               onChange={e => setNewName(e.target.value)}
               placeholder="存档名称"
-              className="bg-gray-600 text-sm text-gray-200 rounded px-2 py-1 border border-gray-500 focus:outline-none"
+              className="bg-white text-sm text-gray-900 rounded px-2 py-1 border border-gray-300 focus:outline-none"
             />
             <input
               type="text"
               value={newDesc}
               onChange={e => setNewDesc(e.target.value)}
               placeholder="描述（可选）"
-              className="bg-gray-600 text-sm text-gray-200 rounded px-2 py-1 border border-gray-500 focus:outline-none"
+              className="bg-white text-sm text-gray-900 rounded px-2 py-1 border border-gray-300 focus:outline-none"
             />
             <div className="flex gap-2">
               <button onClick={handleCreate} className="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-500">保存</button>
-              <button onClick={() => { setShowCreate(false); setCreateError(null); }} className="text-xs text-gray-400 hover:text-gray-200">取消</button>
+              <button onClick={() => { setShowCreate(false); setCreateError(null); }} className="text-xs text-gray-500 hover:text-gray-700">取消</button>
             </div>
             {createError && (
-              <p className="text-red-400 text-xs">{createError}</p>
+              <p className="text-red-500 text-xs">{createError}</p>
             )}
           </div>
         )}
@@ -109,13 +110,13 @@ function ArchiveList(): JSX.Element {
               <button
                 onClick={() => setSelectedId(a.id)}
                 className={`flex-1 text-left px-2 py-1.5 rounded text-sm transition-colors truncate
-                  ${selectedId === a.id ? 'bg-blue-900 text-blue-200' : 'text-gray-300 hover:bg-gray-700'}`}
+                  ${selectedId === a.id ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-200'}`}
               >
                 {a.name}
               </button>
               <button
                 onClick={() => handleDelete(a.id)}
-                className="text-gray-600 hover:text-red-400 text-sm px-1 shrink-0"
+                className="text-gray-400 hover:text-red-500 text-sm px-1 shrink-0"
                 title="删除存档"
               >
                 ×
@@ -123,7 +124,7 @@ function ArchiveList(): JSX.Element {
             </div>
           ))}
           {archives.length === 0 && (
-            <p className="text-gray-600 text-xs text-center mt-4">暂无存档</p>
+            <p className="text-gray-400 text-xs text-center mt-4">暂无存档</p>
           )}
         </div>
       </div>
@@ -132,7 +133,7 @@ function ArchiveList(): JSX.Element {
         {selectedId ? (
           <ArchiveView archiveId={selectedId} />
         ) : (
-          <p className="text-gray-500 text-sm text-center mt-8">选择一个存档查看详情</p>
+          <p className="text-gray-400 text-sm text-center mt-8">选择一个存档查看详情</p>
         )}
       </div>
     </div>

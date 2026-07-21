@@ -9,6 +9,7 @@ const api = {
     getById: (id: string) => ipcRenderer.invoke('task:getById', id),
     getByQuadrant: (quadrant: string) => ipcRenderer.invoke('task:getByQuadrant', quadrant),
     getFavorites: () => ipcRenderer.invoke('task:getFavorites'),
+    getCompleted: () => ipcRenderer.invoke('task:getCompleted'),
     toggleFavorite: (id: string) => ipcRenderer.invoke('task:toggleFavorite', id),
     toggleStatus: (id: string) => ipcRenderer.invoke('task:toggleStatus', id),
     changeQuadrant: (id: string, quadrant: string) => ipcRenderer.invoke('task:changeQuadrant', { id, quadrant }),

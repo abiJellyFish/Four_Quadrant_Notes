@@ -9,6 +9,7 @@ export interface ElectronAPI {
     getById(id: string): Promise<ApiResponse<TaskWithSteps>>;
     getByQuadrant(quadrant: string): Promise<ApiResponse<TaskWithSteps[]>>;
     getFavorites(): Promise<ApiResponse<Task[]>>;
+    getCompleted(): Promise<ApiResponse<TaskWithSteps[]>>;
     toggleFavorite(id: string): Promise<ApiResponse<{ id: string; is_favorited: boolean }>>;
     toggleStatus(id: string): Promise<ApiResponse<{ id: string; status: string; completed_at: string | null }>>;
     changeQuadrant(id: string, quadrant: string): Promise<ApiResponse<Task>>;

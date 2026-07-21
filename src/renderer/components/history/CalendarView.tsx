@@ -35,13 +35,13 @@ function CalendarView(): JSX.Element {
     dateOptions.push(d.toISOString().slice(0, 10));
   }
 
-  if (loading) return <p className="text-gray-500 text-sm text-center mt-8">加载中...</p>;
+  if (loading) return <p className="text-gray-400 text-sm text-center mt-8">加载中...</p>;
 
   return (
     <div className="flex-1 flex overflow-hidden">
       {/* 日期列表 */}
-      <div className="w-[200px] bg-gray-800 border-r border-gray-700 overflow-y-auto p-3 shrink-0">
-        <h2 className="text-gray-200 text-lg font-bold mb-3">历史记录</h2>
+      <div className="w-[200px] bg-gray-50 border-r border-gray-200 overflow-y-auto p-3 shrink-0">
+        <h2 className="text-gray-900 text-lg font-bold mb-3">历史记录</h2>
         <div className="flex flex-col gap-1">
           {dateOptions.map(date => {
             const hasSnapshot = dates.includes(date);
@@ -53,10 +53,10 @@ function CalendarView(): JSX.Element {
                   disabled={!hasSnapshot}
                   className={`flex-1 text-left px-2 py-1.5 rounded text-sm transition-colors
                     ${selectedDate === date
-                      ? 'bg-blue-900 text-blue-200'
+                      ? 'bg-blue-100 text-blue-700'
                       : hasSnapshot
-                        ? 'text-gray-300 hover:bg-gray-700 cursor-pointer'
-                        : 'text-gray-600 cursor-default'
+                        ? 'text-gray-600 hover:bg-gray-200 cursor-pointer'
+                        : 'text-gray-400 cursor-default'
                     }`}
                   title={hasSnapshot ? `查看 ${date} 快照` : isToday ? '今天尚未结束，明日自动生成' : '该日期无快照'}
                 >
@@ -68,7 +68,7 @@ function CalendarView(): JSX.Element {
                   <button
                     onClick={() => handleGenerate(date)}
                     disabled={generating}
-                    className="text-[10px] text-blue-400 hover:text-blue-300 disabled:text-gray-600 shrink-0 px-1"
+                    className="text-[10px] text-blue-500 hover:text-blue-400 disabled:text-gray-300 shrink-0 px-1"
                     title={`为 ${date} 生成快照`}
                   >
                     +
@@ -85,7 +85,7 @@ function CalendarView(): JSX.Element {
         {selectedDate ? (
           <SnapshotView date={selectedDate} />
         ) : (
-          <p className="text-gray-500 text-sm text-center mt-8">
+          <p className="text-gray-400 text-sm text-center mt-8">
             选择一个有快照的日期查看历史记录（●标记）
           </p>
         )}

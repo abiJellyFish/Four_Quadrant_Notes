@@ -28,8 +28,8 @@ function ArchiveView({ archiveId }: ArchiveViewProps): JSX.Element {
     });
   }, [archiveId]);
 
-  if (loading) return <p className="text-gray-500 text-sm">加载中...</p>;
-  if (!snapshot) return <p className="text-gray-500 text-sm">存档不存在或数据损坏</p>;
+  if (loading) return <p className="text-gray-400 text-sm">加载中...</p>;
+  if (!snapshot) return <p className="text-gray-400 text-sm">存档不存在或数据损坏</p>;
 
   const tasksByQuadrant: Record<Quadrant, typeof snapshot.tasks> = {
     'urgent-important': [],
@@ -43,17 +43,17 @@ function ArchiveView({ archiveId }: ArchiveViewProps): JSX.Element {
 
   return (
     <div>
-      <h3 className="text-gray-200 text-lg font-bold mb-1">{name}</h3>
-      <p className="text-gray-500 text-xs mb-4">共 {snapshot.tasks.length} 条任务</p>
+      <h3 className="text-gray-900 text-lg font-bold mb-1">{name}</h3>
+      <p className="text-gray-400 text-xs mb-4">共 {snapshot.tasks.length} 条任务</p>
       {(Object.keys(tasksByQuadrant) as Quadrant[]).map(q => {
         const tasks = tasksByQuadrant[q];
         if (tasks.length === 0) return null;
         return (
           <div key={q} className="mb-3">
-            <h4 className="text-xs text-gray-400 mb-1">{QUADRANT_LABELS[q]} ({tasks.length})</h4>
+            <h4 className="text-xs text-gray-500 mb-1">{QUADRANT_LABELS[q]} ({tasks.length})</h4>
             {tasks.map(t => (
-              <div key={t.id} className="bg-gray-800 rounded p-2 mb-1 text-xs flex items-center justify-between">
-                <span className={t.status === 'done' ? 'text-gray-500 line-through' : 'text-gray-200'}>
+              <div key={t.id} className="bg-white border border-gray-200 rounded p-2 mb-1 text-xs flex items-center justify-between">
+                <span className={t.status === 'done' ? 'text-gray-400 line-through' : 'text-gray-900'}>
                   {t.title}
                 </span>
                 {t.is_favorited && <span className="text-yellow-500 text-[10px]">★</span>}

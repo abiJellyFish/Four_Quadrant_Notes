@@ -21,33 +21,34 @@ function TaskCard({ task, isSelected, color, onSelect }: TaskCardProps): JSX.Ele
   return (
     <div
       className={`mt-1 p-2 rounded cursor-pointer transition-colors
-        ${isSelected ? 'bg-gray-700' : 'bg-gray-800 hover:bg-gray-750'}`}
+        ${isSelected ? 'bg-gray-700' : 'bg-gray-400 hover:bg-gray-300'}`}
       style={{ borderLeft: isSelected ? `3px solid ${color}` : '3px solid transparent' }}
       onClick={onSelect}
     >
-      {/* 标题行 */}
+      {/* 标题行 + 右上角星标 */}
       <div className="flex items-center gap-1.5">
         <span
-          className={`text-xs ${task.status === 'done' ? 'text-gray-500 line-through' : 'text-gray-200'} truncate flex-1`}
+          className={`text-xs ${task.status === 'done' ? 'text-gray-400 line-through' : 'text-white'} truncate flex-1`}
         >
           {task.title || '未命名任务'}
         </span>
+        {/* ★ 收藏星标 — 右上角 */}
+        {task.is_favorited && (
+          <span className="text-sm text-yellow-400 shrink-0 leading-none">★</span>
+        )}
       </div>
 
-      {/* 第二行：日期 + 步骤进度 */}
+      {/* 第二行：日期 + 步骤进度（星标已移走） */}
       <div className="flex items-center gap-2 mt-1">
         {task.due_date && (
-          <span className={`text-[10px] ${isOverdue ? 'text-red-400 font-medium' : 'text-gray-500'}`}>
+          <span className={`text-[10px] ${isOverdue ? 'text-red-400 font-medium' : 'text-gray-300'}`}>
             {task.due_date}
           </span>
         )}
         {totalSteps > 0 && (
-          <span className="text-[10px] text-gray-500">
+          <span className="text-[10px] text-gray-300">
             {doneSteps}/{totalSteps}
           </span>
-        )}
-        {task.is_favorited && (
-          <span className="text-[10px] text-yellow-500">★</span>
         )}
       </div>
     </div>

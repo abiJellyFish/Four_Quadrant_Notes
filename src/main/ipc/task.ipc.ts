@@ -79,7 +79,7 @@ export function registerTaskIpc(getWindow: () => BrowserWindow | null): void {
 
   ipcMain.handle('task:getAll', () => {
     try {
-      const grouped = taskRepo.getAll();
+      const grouped = taskRepo.getAllTodo();
       const data: Record<string, TaskWithSteps[]> = {};
       for (const q of QUADRANTS) {
         data[q] = grouped[q].map(attachSteps);
@@ -107,6 +107,15 @@ export function registerTaskIpc(getWindow: () => BrowserWindow | null): void {
       return { success: true, data: tasks.map(attachSteps) };
     } catch (e) {
       return { success: false, error: (e as Error).message || '无效的象限标识' };
+    }
+  });
+
+  ipcMain.handle('task:getCompleted', () => {
+    try {
+      const tasks = taskRepo.getCompleted();
+      return { success: true, data: tasks.map(attachSteps) };
+    } catch (e) {
+      return { success: false, error: (e as Error).message || '数据库读取失败' };
     }
   });
 

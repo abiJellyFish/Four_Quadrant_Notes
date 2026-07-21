@@ -42,32 +42,32 @@ function FavoriteList({ onSelectTask, onViewChange }: FavoriteListProps): JSX.El
     }
   };
 
-  if (loading) return <p className="text-gray-500 text-sm text-center mt-8">加载中...</p>;
+  if (loading) return <p className="text-gray-400 text-sm text-center mt-8">加载中...</p>;
   if (error) return (
     <div className="text-center mt-8">
       <p className="text-red-400 text-sm mb-2">{error}</p>
-      <button onClick={load} className="text-blue-400 text-xs hover:text-blue-300">重试</button>
+      <button onClick={load} className="text-blue-500 text-xs hover:text-blue-400">重试</button>
     </div>
   );
 
   if (favorites.length === 0) {
-    return <p className="text-gray-500 text-sm text-center mt-8">暂无收藏任务</p>;
+    return <p className="text-gray-400 text-sm text-center mt-8">暂无收藏任务</p>;
   }
 
   return (
     <div className="flex-1 overflow-y-auto p-4">
-      <h2 className="text-gray-200 text-lg font-bold mb-3">收藏夹</h2>
+      <h2 className="text-gray-900 text-lg font-bold mb-3">收藏夹</h2>
       <div className="flex flex-col gap-2">
         {favorites.map(task => (
           <div
             key={task.id}
-            className="bg-gray-800 rounded p-3 border border-gray-700 hover:border-gray-600 transition-colors"
+            className="bg-white rounded p-3 border border-gray-200 hover:border-gray-400 transition-colors"
           >
             <div className="flex items-center justify-between">
               <div>
                 <button
                   onClick={() => { onSelectTask(task.id); onViewChange('quadrant'); }}
-                  className="text-sm text-gray-200 hover:text-white text-left"
+                  className="text-sm text-gray-900 hover:text-gray-700 text-left"
                 >
                   {task.title}
                 </button>
@@ -81,7 +81,7 @@ function FavoriteList({ onSelectTask, onViewChange }: FavoriteListProps): JSX.El
                   {task.due_date && (
                     <span className="text-[10px] text-gray-500">{task.due_date}</span>
                   )}
-                  <span className={`text-[10px] ${task.status === 'done' ? 'text-green-400' : 'text-gray-500'}`}>
+                  <span className={`text-[10px] ${task.status === 'done' ? 'text-green-600' : 'text-gray-500'}`}>
                     {task.status === 'done' ? '已完成' : 'TODO'}
                   </span>
                 </div>

@@ -72,7 +72,16 @@ function useDebouncedSave(
 function TaskEditor({ taskId, onClose }: TaskEditorProps): JSX.Element {
   const [task, setTask] = useState<TaskWithSteps | null>(null);
   const [loading, setLoading] = useState(true);
-  const { showToast } = useUI();
+  const [deleteConfirming, setDeleteConfirming] = useState(false);
+  const { showToast, editorMode } = useUI();
+  const isView = editorMode === 'view';
+
+  const cancelDeleteConfirm = (): void => setDeleteConfirming(false);
+
+  // 切换任务时自动取消删除确认态
+  useEffect(() => {
+    setDeleteConfirming(false);
+  }, [taskId]);
 
   const loadTask = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -140,18 +149,8 @@ function TaskEditor({ taskId, onClose }: TaskEditorProps): JSX.Element {
     else showToast('error', res.error || '切换象限失败');
   };
 
-  const handleToggleStatus = async (): Promise<void> => {
-    const res = await window.api.task.toggleStatus(taskId);
-    if (res.success) {
-      setTask(prev => prev ? {
-        ...prev,
-        status: res.data.status as 'todo' | 'done',
-        completed_at: res.data.completed_at,
-      } : null);
-    } else showToast('error', res.error || '操作失败');
-  };
-
   const handleToggleFavorite = async (): Promise<void> => {
+    cancelDeleteConfirm();
     const res = await window.api.task.toggleFavorite(taskId);
     if (res.success) {
       setTask(prev => prev ? { ...prev, is_favorited: res.data.is_favorited } : null);
@@ -217,70 +216,135 @@ function TaskEditor({ taskId, onClose }: TaskEditorProps): JSX.Element {
     }
   };
 
-  if (loading) return <p className="text-gray-500 text-sm text-center mt-8">加载中...</p>;
-  if (!task) return <p className="text-gray-500 text-sm text-center mt-8">任务不存在</p>;
+  if (loading) return <p className="text-gray-400 text-sm text-center mt-8">加载中...</p>;
+  if (!task) return <p className="text-gray-400 text-sm text-center mt-8">任务不存在</p>;
 
   return (
     <div className="flex flex-col gap-4">
       {/* 标题 */}
       <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          className="flex-1 bg-transparent text-lg font-bold text-gray-100 border-b border-gray-700 focus:border-blue-500 focus:outline-none pb-1"
-          placeholder="任务标题"
-        />
+        {isView ? (
+          <span className="flex-1 text-lg font-bold text-gray-900 pb-1 px-1">{title}</span>
+        ) : (
+          <input
+            type="text"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            className="flex-1 bg-white text-lg font-bold text-gray-900 border-b border-gray-300 focus:border-blue-500 focus:outline-none pb-1 rounded px-1"
+            placeholder="任务标题"
+            onFocus={cancelDeleteConfirm}
+          />
+        )}
         <button
           onClick={handleToggleFavorite}
-          className={`text-lg shrink-0 ${task.is_favorited ? 'text-yellow-500' : 'text-gray-600 hover:text-yellow-500'}`}
+          disabled={isView}
+          className={`text-2xl shrink-0 ${task.is_favorited ? 'text-yellow-500' : isView ? 'text-gray-300' : 'text-gray-400 hover:text-yellow-500'}`}
           title={task.is_favorited ? '取消收藏' : '收藏'}
         >
           ★
         </button>
       </div>
 
-      {/* 状态切换 */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={handleToggleStatus}
-          className={`text-xs px-3 py-1 rounded transition-colors ${
-            task.status === 'done'
-              ? 'bg-green-900 text-green-300 border border-green-700'
-              : 'bg-gray-700 text-gray-300 border border-gray-600 hover:bg-gray-600'
-          }`}
-        >
-          {task.status === 'done' ? '已完成' : 'TODO'}
-        </button>
-        <button
-          onClick={handleDeleteTask}
-          className="text-xs px-3 py-1 rounded bg-gray-700 text-red-400 border border-gray-600 hover:bg-red-900 hover:text-red-300 transition-colors ml-auto"
-        >
-          删除任务
-        </button>
-      </div>
+      {/* 状态切换 + 删除 — 查看模式隐藏 */}
+      {!isView && (
+        <div className="flex items-center gap-2">
+          {/* TODO 按钮 */}
+          <button
+            onClick={async () => {
+              cancelDeleteConfirm();
+              if (task.status === 'done') {
+                const res = await window.api.task.toggleStatus(taskId);
+                if (res.success) {
+                  showToast('success', '已恢复为 TODO');
+                  onClose();
+                } else showToast('error', res.error || '操作失败');
+              }
+            }}
+            className={`text-xs px-3 py-1 rounded transition-colors ${
+              task.status === 'todo'
+                ? 'bg-gray-600 text-white border border-gray-500'
+                : 'bg-gray-100 text-gray-400 border border-gray-300 hover:bg-gray-200'
+            }`}
+          >
+            TODO
+          </button>
+
+          {/* 已完成按钮 */}
+          <button
+            onClick={async () => {
+              cancelDeleteConfirm();
+              if (task.status === 'todo') {
+                const res = await window.api.task.toggleStatus(taskId);
+                if (res.success) {
+                  setTask(prev => prev ? {
+                    ...prev,
+                    status: res.data.status as 'todo' | 'done',
+                    completed_at: res.data.completed_at,
+                  } : null);
+                } else showToast('error', res.error || '操作失败');
+              }
+            }}
+            className={`text-xs px-3 py-1 rounded transition-colors ${
+              task.status === 'done'
+                ? 'bg-green-800 text-green-200 border border-green-600'
+                : 'bg-gray-100 text-gray-400 border border-gray-300 hover:bg-green-100'
+            }`}
+          >
+            已完成
+          </button>
+
+          {/* 删除任务 — 靠右 */}
+          {deleteConfirming ? (
+            <div className="flex items-center ml-auto">
+              <button
+                onClick={handleDeleteTask}
+                className="text-xs px-3 py-1 rounded-l bg-red-500 text-white border border-red-400 hover:bg-red-600 transition-colors"
+              >
+                确认删除
+              </button>
+              <button
+                onClick={() => setDeleteConfirming(false)}
+                className="text-xs px-3 py-1 rounded-r bg-gray-100 text-gray-500 border border-gray-300 border-l-0 hover:bg-gray-200 transition-colors"
+              >
+                取消
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setDeleteConfirming(true)}
+              className="text-xs px-3 py-1 rounded bg-gray-100 text-red-400 border border-gray-300 hover:bg-red-100 hover:text-red-600 transition-colors ml-auto"
+            >
+              删除任务
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 描述 */}
       <div className="flex flex-col gap-1">
-        <label className="text-xs text-gray-400">描述</label>
+        <label className="text-xs text-gray-500">描述</label>
         <textarea
           value={description}
           onChange={e => setDescription(e.target.value)}
-          className="bg-gray-700 text-sm text-gray-200 rounded px-2 py-1.5 border border-gray-600 focus:outline-none focus:border-blue-500 resize-none h-16"
+          readOnly={isView}
+          className={`bg-white text-sm text-gray-900 rounded px-2 py-1.5 border border-gray-300 focus:outline-none focus:border-blue-500 resize-none h-48 ${isView ? 'cursor-default' : ''}`}
           placeholder="任务描述..."
+          onFocus={cancelDeleteConfirm}
         />
       </div>
 
       {/* 象限 + 日期 */}
       <div className="grid grid-cols-2 gap-2">
-        <QuadrantSelect value={task.quadrant} onChange={handleQuadrantChange} />
+        <QuadrantSelect value={task.quadrant} onChange={handleQuadrantChange} onFocus={cancelDeleteConfirm} disabled={isView} />
         <div className="flex flex-col gap-1">
           <label className="text-xs text-gray-400">截止日期</label>
           <input
             type="date"
             value={task.due_date || ''}
             onChange={e => handleDueDateChange(e.target.value || null)}
-            className="bg-gray-700 text-gray-200 text-sm rounded px-2 py-1.5 border border-gray-600 focus:outline-none focus:border-blue-500"
+            readOnly={isView}
+            className={`bg-white text-gray-900 text-sm rounded px-2 py-1.5 border border-gray-300 focus:outline-none focus:border-blue-500 ${isView ? 'cursor-default opacity-70' : ''}`}
+            onFocus={cancelDeleteConfirm}
           />
         </div>
       </div>
@@ -292,16 +356,19 @@ function TaskEditor({ taskId, onClose }: TaskEditorProps): JSX.Element {
         onContentChange={handleStepContentChange}
         onDelete={handleStepDelete}
         onAdd={handleStepAdd}
+        readonly={isView}
       />
 
       {/* 经验笔记 */}
       <div className="flex flex-col gap-1">
-        <label className="text-xs text-gray-400">经验笔记</label>
+        <label className="text-xs text-gray-500">经验笔记</label>
         <textarea
           value={experience}
           onChange={e => setExperience(e.target.value)}
-          className="bg-gray-700 text-sm text-gray-200 rounded px-2 py-1.5 border border-gray-600 focus:outline-none focus:border-blue-500 resize-none h-24"
+          readOnly={isView}
+          className={`bg-white text-sm text-gray-900 rounded px-2 py-1.5 border border-gray-300 focus:outline-none focus:border-blue-500 resize-none h-36 ${isView ? 'cursor-default' : ''}`}
           placeholder="记录经验、教训、备忘..."
+          onFocus={cancelDeleteConfirm}
         />
       </div>
     </div>

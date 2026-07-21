@@ -181,12 +181,15 @@ npm run package:linux
 
 ## 后续计划
 
-- 跨象限拖拽移动任务（dnd-kit）
+- 跨象限拖拽移动任务（dnd-kit）。象限矩形位置可拖拽。左侧模块栏位置可拖拽。
+- 右侧任务详情栏可以拖动增大和缩小大小
 - 系统原生通知提醒
 - 开机自启 + 托盘常驻
 - Markdown 渲染（经验笔记）
-- 明暗主题切换
+- 删除任务的回收站，保存10天
 - 数据导出（Markdown / JSON / CSV）
+- 可以自定义象限矩形框大小
+- 三套主题颜色模板（浅色：light；深色：dark；solarized light）
 
 ## License
 
