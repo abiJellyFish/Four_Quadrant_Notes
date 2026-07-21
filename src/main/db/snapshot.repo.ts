@@ -2,11 +2,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './connection';
 import { taskRepo } from './task.repo';
 import { stepRepo } from './step.repo';
-import type { DailySnapshot, SnapshotPayload } from '../../shared/types';
+import type { DailySnapshot, SnapshotPayload } from '@shared/types';
 
 // === JSON 序列化/反序列化包装（快照数据唯一出入口） ===
 
-const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 1;
 
 export function serializeSnapshot(payload: SnapshotPayload): string {
   if (!payload.version || payload.version < 1) {

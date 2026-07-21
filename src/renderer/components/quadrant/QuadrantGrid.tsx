@@ -1,13 +1,6 @@
 import QuadrantColumn from './QuadrantColumn';
-import { QUADRANTS, QUADRANT_LABELS, type Quadrant } from '@shared/types';
+import { QUADRANTS, QUADRANT_LABELS, QUADRANT_COLORS, type Quadrant } from '@shared/types';
 import { useTasks } from '../../store/TaskContext';
-
-const QUADRANT_COLORS: Record<Quadrant, string> = {
-  'urgent-important': '#EF4444',
-  'not-urgent-important': '#3B82F6',
-  'urgent-not-important': '#F97316',
-  'not-urgent-not-important': '#6B7280',
-};
 
 function QuadrantGrid(): JSX.Element {
   const { tasks, selectedTaskId, setSelectedTaskId, createTask } = useTasks();

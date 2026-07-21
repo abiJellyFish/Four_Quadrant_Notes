@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './connection';
-import type { TaskStep, CreateStepInput, UpdateStepInput } from '../../shared/types';
+import type { TaskStep, CreateStepInput, UpdateStepInput } from '@shared/types';
 
 export const stepRepo = {
   create(input: CreateStepInput): TaskStep {

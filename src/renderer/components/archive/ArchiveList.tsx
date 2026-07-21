@@ -10,6 +10,7 @@ function ArchiveList(): JSX.Element {
   const [newDesc, setNewDesc] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const load = async (): Promise<void> => {
     setLoading(true);
@@ -31,12 +32,19 @@ function ArchiveList(): JSX.Element {
 
   const handleCreate = async (): Promise<void> => {
     if (!newName.trim()) return;
-    const res = await window.api.archive.create({ name: newName.trim(), description: newDesc.trim() });
-    if (res.success) {
-      setNewName('');
-      setNewDesc('');
-      setShowCreate(false);
-      load();
+    setCreateError(null);
+    try {
+      const res = await window.api.archive.create({ name: newName.trim(), description: newDesc.trim() });
+      if (res.success) {
+        setNewName('');
+        setNewDesc('');
+        setShowCreate(false);
+        load();
+      } else {
+        setCreateError(res.error || '创建存档失败');
+      }
+    } catch {
+      setCreateError('无法连接到主进程');
     }
   };
 
@@ -87,8 +95,11 @@ function ArchiveList(): JSX.Element {
             />
             <div className="flex gap-2">
               <button onClick={handleCreate} className="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-500">保存</button>
-              <button onClick={() => setShowCreate(false)} className="text-xs text-gray-400 hover:text-gray-200">取消</button>
+              <button onClick={() => { setShowCreate(false); setCreateError(null); }} className="text-xs text-gray-400 hover:text-gray-200">取消</button>
             </div>
+            {createError && (
+              <p className="text-red-400 text-xs">{createError}</p>
+            )}
           </div>
         )}
 

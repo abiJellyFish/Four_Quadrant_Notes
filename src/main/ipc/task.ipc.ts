@@ -124,12 +124,14 @@ export function registerTaskIpc(getWindow: () => BrowserWindow | null): void {
       const result = taskRepo.toggleFavorite(id);
       if (!result) return { success: false, error: '任务不存在' };
       const task = taskRepo.getById(id);
-      sendToRenderer(getWindow(), 'task:changed', {
-        action: 'favoriteToggled',
-        taskId: id,
-        quadrant: task!.quadrant,
-        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
-      } as TaskChangedEvent);
+      if (task) {
+        sendToRenderer(getWindow(), 'task:changed', {
+          action: 'favoriteToggled',
+          taskId: id,
+          quadrant: task.quadrant,
+          timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        } as TaskChangedEvent);
+      }
       return { success: true, data: result };
     } catch (e) {
       return { success: false, error: (e as Error).message || '数据库错误' };
@@ -142,12 +144,14 @@ export function registerTaskIpc(getWindow: () => BrowserWindow | null): void {
       const result = taskRepo.toggleStatus(id);
       if (!result) return { success: false, error: '任务不存在' };
       const task = taskRepo.getById(id);
-      sendToRenderer(getWindow(), 'task:changed', {
-        action: 'statusToggled',
-        taskId: id,
-        quadrant: task!.quadrant,
-        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
-      } as TaskChangedEvent);
+      if (task) {
+        sendToRenderer(getWindow(), 'task:changed', {
+          action: 'statusToggled',
+          taskId: id,
+          quadrant: task.quadrant,
+          timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        } as TaskChangedEvent);
+      }
       return { success: true, data: result };
     } catch (e) {
       return { success: false, error: (e as Error).message || '数据库错误' };

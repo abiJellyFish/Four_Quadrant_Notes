@@ -7,8 +7,8 @@ import type {
   ChangeQuadrantInput,
   ReorderInput,
   Quadrant,
-} from '../../shared/types';
-import { QUADRANTS } from '../../shared/types';
+} from '@shared/types';
+import { QUADRANTS } from '@shared/types';
 
 function rowToTask(row: Record<string, unknown>): Task {
   return {

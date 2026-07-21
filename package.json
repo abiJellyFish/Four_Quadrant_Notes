@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "better-sqlite3": "^11.0.0",
+    "lucide-react": "^1.25.0",
     "uuid": "^9.0.0"
   },
   "devDependencies": {

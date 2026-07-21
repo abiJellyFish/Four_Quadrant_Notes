@@ -23,19 +23,23 @@ function useDebouncedSave(
   const [value, setValue] = useState(initialValue);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedValueRef = useRef(initialValue);
+  const pendingValueRef = useRef<string | null>(null);
 
   // Sync when initialValue changes externally (e.g. task reload)
   useEffect(() => {
     setValue(initialValue);
     savedValueRef.current = initialValue;
+    pendingValueRef.current = null;
   }, [initialValue]);
 
   const setAndSave = useCallback((newValue: string) => {
     setValue(newValue); // optimistic local update
     const previousValue = savedValueRef.current;
+    pendingValueRef.current = newValue;
 
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(async () => {
+      pendingValueRef.current = null;
       const ok = await saveFn(newValue);
       if (ok) {
         savedValueRef.current = newValue;
@@ -46,10 +50,21 @@ function useDebouncedSave(
     }, 400);
   }, [saveFn, showToast, errorMsg]);
 
-  // Cleanup timer on unmount
+  // Flush pending save on unmount to avoid losing the last keystrokes
   useEffect(() => {
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, []);
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      // Fire pending save immediately on unmount (fire-and-forget)
+      const pending = pendingValueRef.current;
+      if (pending !== null && pending !== savedValueRef.current) {
+        saveFn(pending);
+        pendingValueRef.current = null;
+      }
+    };
+  }, [saveFn]);
 
   return [value, setAndSave];
 }

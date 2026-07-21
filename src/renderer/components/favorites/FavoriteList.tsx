@@ -1,12 +1,5 @@
 import { useState, useEffect } from 'react';
-import { QUADRANT_LABELS, type Task, type Quadrant } from '@shared/types';
-
-const QUADRANT_COLORS: Record<Quadrant, string> = {
-  'urgent-important': '#EF4444',
-  'not-urgent-important': '#3B82F6',
-  'urgent-not-important': '#F97316',
-  'not-urgent-not-important': '#6B7280',
-};
+import { QUADRANT_LABELS, QUADRANT_COLORS, type Task, type Quadrant } from '@shared/types';
 
 interface FavoriteListProps {
   onSelectTask: (id: string) => void;
@@ -41,9 +34,11 @@ function FavoriteList({ onSelectTask, onViewChange }: FavoriteListProps): JSX.El
       const res = await window.api.task.toggleFavorite(id);
       if (res.success) {
         setFavorites(prev => prev.filter(t => t.id !== id));
+      } else {
+        setError(res.error || '取消收藏失败');
       }
     } catch {
-      // toggle 失败静默处理，用户可重试
+      setError('无法连接到主进程');
     }
   };
 
