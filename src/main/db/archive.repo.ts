@@ -2,8 +2,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './connection';
 import { taskRepo } from './task.repo';
 import { stepRepo } from './step.repo';
-import { serializeSnapshot } from './snapshot.repo';
-import type { Archive, ArchiveSummary, CreateArchiveInput, SnapshotPayload } from '../../shared/types';
+import { serializeSnapshot, CURRENT_VERSION } from './snapshot.repo';
+import type { Archive, ArchiveSummary, CreateArchiveInput, SnapshotPayload } from '@shared/types';
 
 export const archiveRepo = {
   create(input: CreateArchiveInput): Archive {
@@ -23,7 +23,7 @@ export const archiveRepo = {
       }
     }
     const payload: SnapshotPayload = {
-      version: 1,
+      version: CURRENT_VERSION,
       tasks: allTasks,
     };
     const jsonStr = serializeSnapshot(payload);

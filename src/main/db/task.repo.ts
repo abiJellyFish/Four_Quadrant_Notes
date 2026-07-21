@@ -7,8 +7,8 @@ import type {
   ChangeQuadrantInput,
   ReorderInput,
   Quadrant,
-} from '../../shared/types';
-import { QUADRANTS } from '../../shared/types';
+} from '@shared/types';
+import { QUADRANTS } from '@shared/types';
 
 function rowToTask(row: Record<string, unknown>): Task {
   return {
@@ -87,11 +87,37 @@ export const taskRepo = {
     return result;
   },
 
+  /** 返回各象限中仅 status='todo' 的任务（供四象限视图使用） */
+  getAllTodo(): Record<Quadrant, Task[]> {
+    const db = getDb();
+    const result: Record<Quadrant, Task[]> = {
+      'urgent-important': [],
+      'not-urgent-important': [],
+      'urgent-not-important': [],
+      'not-urgent-not-important': [],
+    };
+    for (const q of QUADRANTS) {
+      const rows = db.prepare(
+        "SELECT * FROM tasks WHERE quadrant = ? AND status = 'todo' ORDER BY sort_order ASC, created_at DESC"
+      ).all(q) as Record<string, unknown>[];
+      result[q] = rows.map(rowToTask);
+    }
+    return result;
+  },
+
   getByQuadrant(quadrant: Quadrant): Task[] {
     const db = getDb();
     const rows = db.prepare(
-      'SELECT * FROM tasks WHERE quadrant = ? ORDER BY sort_order ASC, created_at DESC'
+      "SELECT * FROM tasks WHERE quadrant = ? AND status = 'todo' ORDER BY sort_order ASC, created_at DESC"
     ).all(quadrant) as Record<string, unknown>[];
+    return rows.map(rowToTask);
+  },
+
+  getCompleted(): Task[] {
+    const db = getDb();
+    const rows = db.prepare(
+      "SELECT * FROM tasks WHERE status = 'done' ORDER BY completed_at DESC"
+    ).all() as Record<string, unknown>[];
     return rows.map(rowToTask);
   },
 

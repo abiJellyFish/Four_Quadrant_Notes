@@ -15,6 +15,13 @@ export const QUADRANTS: Quadrant[] = [
   'not-urgent-not-important',
 ];
 
+export const QUADRANT_COLORS: Record<Quadrant, string> = {
+  'urgent-important': '#EF4444',
+  'not-urgent-important': '#3B82F6',
+  'urgent-not-important': '#F97316',
+  'not-urgent-not-important': '#6B7280',
+};
+
 export const QUADRANT_LABELS: Record<Quadrant, string> = {
   'urgent-important': '重要且紧急',
   'not-urgent-important': '重要不紧急',
