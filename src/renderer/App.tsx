@@ -1,22 +1,26 @@
 import MainLayout from './components/layout/MainLayout';
 import QuadrantGrid from './components/quadrant/QuadrantGrid';
+import TaskEditor from './components/task/TaskEditor';
+import ToastContainer from './components/common/ToastContainer';
 import { AppProviders } from './store';
 import { useTasks } from './store/TaskContext';
-// useUI will be used in Phase 6 for ToastContainer
 
 function AppContent(): JSX.Element {
-  const { selectedTaskId } = useTasks();
+  const { selectedTaskId, setSelectedTaskId, loadTasks } = useTasks();
+
+  const rightPanelContent = selectedTaskId ? (
+    <TaskEditor
+      key={selectedTaskId}
+      taskId={selectedTaskId}
+      onClose={() => { setSelectedTaskId(null); loadTasks(); }}
+    />
+  ) : undefined;
 
   return (
-    <>
-      <MainLayout rightPanelContent={selectedTaskId
-        ? <div className="text-gray-500 text-sm text-center">详情编辑将在后续任务实现</div>
-        : undefined
-      }>
-        <QuadrantGrid />
-      </MainLayout>
-      {/* ToastContainer will be added in Phase 6 */}
-    </>
+    <MainLayout rightPanelContent={rightPanelContent}>
+      <QuadrantGrid />
+      <ToastContainer />
+    </MainLayout>
   );
 }
 
