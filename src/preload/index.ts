@@ -37,17 +37,25 @@ const api = {
   },
 };
 
+const VALID_EVENT_CHANNELS = ['task:changed', 'snapshot:created'] as const;
+
+const listeners = new Map<(...args: unknown[]) => void, (...args: unknown[]) => void>();
+
 const electron = {
   on: (channel: string, callback: (...args: unknown[]) => void) => {
-    const validChannels = ['task:changed', 'snapshot:created'];
-    if (validChannels.includes(channel)) {
-      ipcRenderer.on(channel, (_event, ...args) => callback(...args));
+    if (VALID_EVENT_CHANNELS.includes(channel)) {
+      const wrapper = (_event: Electron.IpcRendererEvent, ...args: unknown[]) => callback(...args);
+      listeners.set(callback, wrapper);
+      ipcRenderer.on(channel, wrapper);
     }
   },
   off: (channel: string, callback: (...args: unknown[]) => void) => {
-    const validChannels = ['task:changed', 'snapshot:created'];
-    if (validChannels.includes(channel)) {
-      ipcRenderer.removeListener(channel, callback);
+    if (VALID_EVENT_CHANNELS.includes(channel)) {
+      const wrapper = listeners.get(callback);
+      if (wrapper) {
+        ipcRenderer.removeListener(channel, wrapper);
+        listeners.delete(callback);
+      }
     }
   },
 };
