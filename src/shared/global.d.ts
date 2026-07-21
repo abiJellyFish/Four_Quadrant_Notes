@@ -38,6 +38,8 @@ export interface ElectronAPI {
 export interface ElectronEvents {
   on(channel: 'task:changed', callback: (data: TaskChangedEvent) => void): void;
   on(channel: 'snapshot:created', callback: (data: SnapshotCreatedEvent) => void): void;
+  off(channel: 'task:changed', callback: (data: TaskChangedEvent) => void): void;
+  off(channel: 'snapshot:created', callback: (data: SnapshotCreatedEvent) => void): void;
   off(channel: string, callback: (...args: unknown[]) => void): void;
 }
 
