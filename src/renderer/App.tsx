@@ -2,7 +2,7 @@ import MainLayout from './components/layout/MainLayout';
 import QuadrantGrid from './components/quadrant/QuadrantGrid';
 import { AppProviders } from './store';
 import { useTasks } from './store/TaskContext';
-import { useUI } from './store/UIStore';
+// useUI will be used in Phase 6 for ToastContainer
 
 function AppContent(): JSX.Element {
   const { selectedTaskId } = useTasks();
