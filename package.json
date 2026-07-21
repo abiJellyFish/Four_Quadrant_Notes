@@ -8,7 +8,61 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "postinstall": "electron-rebuild -f -w better-sqlite3"
+    "postinstall": "electron-rebuild -f -w better-sqlite3",
+    "package:win": "npm run build && electron-builder --win",
+    "package:mac": "npm run build && electron-builder --mac",
+    "package:linux": "npm run build && electron-builder --linux",
+    "package:win:portable": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.four-quadrant-notes.app",
+    "productName": "四象限笔记",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "resources/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "resources/icon.png",
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": {
+        "target": "dmg",
+        "arch": ["x64", "arm64"]
+      },
+      "icon": "resources/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": {
+        "target": "AppImage",
+        "arch": ["x64"]
+      },
+      "icon": "resources/icon.png",
+      "category": "Office"
+    },
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**"
+    ]
   },
   "dependencies": {
     "better-sqlite3": "^11.0.0",
@@ -24,6 +78,7 @@
     "@vitejs/plugin-react": "^4.2.0",
     "autoprefixer": "^10.4.0",
     "electron": "^28.3.3",
+    "electron-builder": "^26.15.3",
     "electron-vite": "^2.0.0",
     "postcss": "^8.4.0",
     "react": "^18.2.0",
