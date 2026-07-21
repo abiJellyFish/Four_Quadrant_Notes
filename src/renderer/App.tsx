@@ -1,8 +1,12 @@
+import MainLayout from './components/layout/MainLayout';
+
 function App(): JSX.Element {
   return (
-    <div className="w-screen h-screen flex items-center justify-center bg-gray-900 text-white text-xl">
-      四象限笔记
-    </div>
+    <MainLayout>
+      <div className="flex-1 flex items-center justify-center text-gray-500">
+        四象限区域将在后续任务实现
+      </div>
+    </MainLayout>
   );
 }
 
