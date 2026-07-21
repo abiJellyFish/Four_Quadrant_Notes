@@ -127,50 +127,78 @@ npm run preview
 
 ## 应用打包
 
-通过 `electron-builder` 将应用打包为可执行文件或安装包。
+使用 `electron-builder` 打包为可执行文件或安装包。
 
 ### 打包命令
 
 ```bash
-# 先安装依赖（如已安装可跳过）
+# 1. 安装依赖 + 编译原生模块
 npm install
 
-# Windows — 生成 NSIS 安装包 (.exe)
+# 2. 构建 + 打包（Windows）
 npm run package:win
-
-# Windows — 生成便携版（免安装，单文件 .exe）
-npm run package:win:portable
-
-# macOS — 生成 DMG 安装包
-npm run package:mac
-
-# Linux — 生成 AppImage
-npm run package:linux
 ```
 
-打包产物在 `release/` 目录下：
+| 命令 | 产物 |
+|------|------|
+| `npm run package:win` | NSIS 安装包 + 便携版 |
+| `npm run package:win:portable` | 仅便携版（免安装，单文件 .exe） |
+| `npm run package:mac` | DMG 安装包 |
+| `npm run package:linux` | AppImage |
 
-| 平台 | 产物 | 文件名示例 |
-|------|------|-----------|
-| Windows (安装版) | NSIS 安装包 | `四象限笔记 Setup 1.0.0.exe` |
-| Windows (便携版) | Portable | `四象限笔记 1.0.0.exe` |
-| macOS | DMG | `四象限笔记-1.0.0.dmg` |
-| Linux | AppImage | `四象限笔记-1.0.0.AppImage` |
+产物输出到 `release/` 目录。
 
-### 图标设置
+### 图标
 
-打包前请将应用图标替换为实际图标文件：
+需要两个图标文件放在 `resources/` 下：
 
-- 替换 `resources/icon.png`（建议 **512×512** 像素）
-- Windows 安装程序图标也使用同一文件
-- macOS 需要 `.icns` 格式，可用 `icon.png` 转换生成
+| 文件 | 用途 | 格式 | 建议尺寸 |
+|------|------|------|----------|
+| `icon.png` | 应用图标、macOS / Linux 安装包 | PNG (RGBA) | 512×512 |
+| `icon.ico` | Windows 安装程序图标 | ICO | 256×256 |
 
-### 发布前检查
+当前图标为四象限配色的田字格占位图，替换为正式图标后重新打包即可。
 
-1. `npm run build` 无报错
-2. `npm run preview` 预览确认功能正常
-3. 替换 `resources/icon.png` 为正式图标
-4. 修改 `package.json` 中 `version` 为发布版本号
+### 原生模块打包注意事项
+
+本项目使用 `better-sqlite3` 原生模块，打包时需注意：
+
+1. **`build.files` 必须包含运行时依赖。** `electron-vite` 的 `externalizeDepsPlugin()` 不会将 `node_modules` 打包进 `out/`，需要在 `build.files` 中显式声明：
+
+```json
+"files": [
+  "out/**/*",
+  "node_modules/better-sqlite3/**",
+  "node_modules/bindings/**",
+  "node_modules/file-uri-to-path/**",
+  "node_modules/uuid/**"
+]
+```
+
+> 不要写 `"!node_modules/**/*"` — 这会排除所有依赖，导致运行时 `ERR_MODULE_NOT_FOUND`。
+
+2. **`.node` 二进制必须从 asar 解包：**
+
+```json
+"asarUnpack": ["node_modules/better-sqlite3/**"]
+```
+
+3. **打包后验证：**
+
+```bash
+# 检查 asar 中是否包含依赖
+npx asar list release/win-unpacked/resources/app.asar | grep "better-sqlite3"
+
+# 检查 .node 文件是否已解包
+ls release/win-unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/
+```
+
+4. **打包前确保没有残留的 Electron 进程**（上次崩溃可能留下僵尸进程，导致 exe 文件被锁定无法覆盖）：
+
+```bash
+# 查找并终止残留进程
+powershell -Command "Get-Process -Name '*四象限*' | Stop-Process -Force"
+```
 
 ## 数据安全
 

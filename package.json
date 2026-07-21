@@ -22,7 +22,14 @@
     },
     "files": [
       "out/**/*",
-      "!node_modules/**/*"
+      "node_modules/better-sqlite3/**",
+      "node_modules/bindings/**",
+      "node_modules/file-uri-to-path/**",
+      "node_modules/uuid/**",
+      "!node_modules/**/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!node_modules/**/{test,__tests__,tests,powered-test,example,examples}",
+      "!node_modules/**/*.ts",
+      "!node_modules/**/*.map"
     ],
     "win": {
       "target": [
@@ -35,13 +42,13 @@
           "arch": ["x64"]
         }
       ],
-      "icon": "resources/icon.png"
+      "icon": "resources/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "installerIcon": "resources/icon.png",
+      "installerIcon": "resources/icon.ico",
       "createDesktopShortcut": true
     },
     "mac": {
